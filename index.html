@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Revision Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+</head>
+<body>
+
+<div class="noise"></div>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon"><i class="ti ti-code-circle"></i></span>
+    <span class="brand-name">DSA<span class="brand-accent">Tracker</span></span>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-ghost" onclick="exportData()" title="Export JSON">
+      <i class="ti ti-download"></i> Export
+    </button>
+    <button class="btn-ghost" onclick="importClick()" title="Import JSON">
+      <i class="ti ti-upload"></i> Import
+    </button>
+    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)" />
+    <button class="btn-theme" onclick="toggleTheme()" id="theme-btn" title="Toggle dark mode">
+      <i class="ti ti-moon" id="theme-icon"></i>
+    </button>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1 class="hero-title">Revision<br /><span class="hero-accent">Tracker</span></h1>
+      <p class="hero-sub">Spaced repetition for coding interviews. Track weaknesses. Crush placements.</p>
+    </div>
+    <div class="stats-grid" id="stats-grid">
+      <!-- filled by JS -->
+    </div>
+  </section>
+
+  <!-- Add / Edit Form -->
+  <section class="card form-card" id="form-card">
+    <div class="card-header">
+      <h2 class="card-title" id="form-heading"><i class="ti ti-plus"></i> Add question</h2>
+      <button class="form-toggle-btn" id="form-toggle" onclick="toggleForm()">
+        <i class="ti ti-chevron-up" id="form-chevron"></i>
+      </button>
+    </div>
+    <div class="form-body" id="form-body">
+      <div class="form-grid">
+        <div class="form-group span-2">
+          <label for="f-name">Question name <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="e.g. Longest Substring Without Repeating Characters" />
+        </div>
+        <div class="form-group">
+          <label for="f-platform">Platform</label>
+          <select id="f-platform">
+            <option value="LeetCode">LeetCode</option>
+            <option value="GFG">GeeksforGeeks</option>
+            <option value="Codeforces">Codeforces</option>
+            <option value="HackerRank">HackerRank</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-conf">Confidence level</label>
+          <select id="f-conf">
+            <option value="1">1 — Very weak</option>
+            <option value="2">2 — Weak</option>
+            <option value="3" selected>3 — Medium</option>
+            <option value="4">4 — Strong</option>
+            <option value="5">5 — Mastered</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="f-tags">Topic tags <span class="hint">(comma-separated)</span></label>
+          <input type="text" id="f-tags" placeholder="DP, Graph, BFS, Sliding Window" />
+        </div>
+        <div class="form-group">
+          <label for="f-tc">Time complexity</label>
+          <input type="text" id="f-tc" placeholder="O(n log n)" />
+        </div>
+        <div class="form-group">
+          <label for="f-sc">Space complexity</label>
+          <input type="text" id="f-sc" placeholder="O(n)" />
+        </div>
+        <div class="form-group">
+          <label for="f-date">Last revised</label>
+          <input type="date" id="f-date" />
+        </div>
+        <div class="form-group span-2">
+          <label for="f-approach">Approach / Key idea</label>
+          <textarea id="f-approach" rows="3" placeholder="Describe your approach, key insight, or algorithm used..."></textarea>
+        </div>
+        <div class="form-group span-2">
+          <label for="f-mistakes">Mistake notes <span class="hint">(what did you get wrong?)</span></label>
+          <textarea id="f-mistakes" rows="2" placeholder="Edge cases missed, wrong approach, bugs..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="f-link">Problem link <span class="hint">(optional)</span></label>
+          <input type="url" id="f-link" placeholder="https://leetcode.com/problems/..." />
+        </div>
+        <div class="form-group">
+          <label for="f-difficulty">Difficulty</label>
+          <select id="f-difficulty">
+            <option value="">Not set</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="saveQuestion()">
+          <i class="ti ti-device-floppy"></i> <span id="save-btn-txt">Save question</span>
+        </button>
+        <button class="btn-secondary" onclick="cancelEdit()" id="cancel-btn" style="display:none">
+          <i class="ti ti-x"></i> Cancel edit
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filters + Table -->
+  <section class="card table-card">
+    <div class="card-header flex-wrap">
+      <h2 class="card-title"><i class="ti ti-list-check"></i> Questions <span class="count-badge" id="count-badge">0</span></h2>
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <i class="ti ti-search search-icon"></i>
+          <input type="text" id="search" class="search-input" placeholder="Search..." oninput="render()" />
+        </div>
+        <select class="filter-select" id="f-filter-conf" onchange="render()">
+          <option value="">All confidence</option>
+          <option value="1">★ 1</option>
+          <option value="2">★ 2</option>
+          <option value="3">★ 3</option>
+          <option value="4">★ 4</option>
+          <option value="5">★ 5</option>
+        </select>
+        <select class="filter-select" id="f-filter-plat" onchange="render()">
+          <option value="">All platforms</option>
+          <option>LeetCode</option>
+          <option>GFG</option>
+          <option>Codeforces</option>
+          <option>HackerRank</option>
+          <option>Other</option>
+        </select>
+        <select class="filter-select" id="f-filter-tag" onchange="render()">
+          <option value="">All topics</option>
+        </select>
+        <select class="filter-select" id="f-filter-diff" onchange="render()">
+          <option value="">All difficulty</option>
+          <option>Easy</option>
+          <option>Medium</option>
+          <option>Hard</option>
+        </select>
+        <select class="filter-select" id="f-sort" onchange="render()">
+          <option value="newest">Newest first</option>
+          <option value="next-rev">Next revision</option>
+          <option value="conf-asc">Confidence ↑</option>
+          <option value="conf-desc">Confidence ↓</option>
+          <option value="name">A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="table-wrap">
+      <table id="q-table">
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th>Platform</th>
+            <th>Tags</th>
+            <th>Difficulty</th>
+            <th>Confidence</th>
+            <th>Last revised</th>
+            <th>Next revision</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state" style="display:none">
+        <div class="empty-icon"><i class="ti ti-mood-empty"></i></div>
+        <p class="empty-title">No questions yet</p>
+        <p class="empty-sub">Add your first DSA question using the form above.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title" class="modal-title"></h3>
+      <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()"><i class="ti ti-x"></i> Close</button>
+      <button class="btn-primary" id="modal-edit-btn"><i class="ti ti-edit"></i> Edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
